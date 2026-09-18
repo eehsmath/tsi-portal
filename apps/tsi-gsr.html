@@ -408,6 +408,31 @@
     return s;
   }
 
+  /* ---------------- label placement helpers ----------------
+     Triangle diagrams here are drawn at whatever proportions the random
+     leg/side values produce (rightTriangleSVG especially — its aspect
+     ratio swings a lot across Pythagorean triples like 3-4-5 vs 9-40-41).
+     A fixed pixel nudge from a vertex or midpoint only looks right for the
+     one aspect ratio it was eyeballed against; on a thin or wide triangle
+     it lands the label on top of the line, or past the shape's edge
+     entirely. These two compute the offset from the actual line/vertex
+     geometry instead, so it holds up at any proportions. */
+  function perpLabel(p1, p2, away, dist) {
+    var mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+    var dx = p2.x - p1.x, dy = p2.y - p1.y;
+    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var nx = -dy / len, ny = dx / len;
+    var sign = ((mx - away.x) * nx + (my - away.y) * ny) >= 0 ? 1 : -1;
+    return { x: mx + sign * nx * dist, y: my + sign * ny * dist };
+  }
+  function bisectorLabel(vertex, p1, p2, dist) {
+    var d1x = p1.x - vertex.x, d1y = p1.y - vertex.y, len1 = Math.sqrt(d1x * d1x + d1y * d1y) || 1;
+    var d2x = p2.x - vertex.x, d2y = p2.y - vertex.y, len2 = Math.sqrt(d2x * d2x + d2y * d2y) || 1;
+    var ux = d1x / len1 + d2x / len2, uy = d1y / len1 + d2y / len2;
+    var ulen = Math.sqrt(ux * ux + uy * uy) || 1;
+    return { x: vertex.x + ux / ulen * dist, y: vertex.y + uy / ulen * dist };
+  }
+
   /* ---------------- 2-D shape diagrams (GSR.4 perimeter/area) ---------------- */
   function rectangleSVG(w, h, wLabel, hLabel) {
     var W = 300, H = 220, pad = 50;
@@ -430,9 +455,11 @@
     var s = '<svg class="svgWrap" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="triangle diagram">';
     s += '<polygon points="' + Ax + ',' + Ay + ' ' + Bx + ',' + By + ' ' + Cx + ',' + Cy + '" fill="var(--accent)" fill-opacity="0.14" stroke="var(--accent)" stroke-width="2.2"></polygon>';
     if (mode === 'sides') {
-      s += '<text x="' + ((Ax + Bx) / 2) + '" y="' + (Ay + 20) + '" font-size="13.5" text-anchor="middle" fill="' + GEO_INK + '" font-weight="900">' + vals.c + '</text>';
-      s += '<text x="' + ((Ax + Cx) / 2 - 22) + '" y="' + ((Ay + Cy) / 2) + '" font-size="13.5" text-anchor="middle" fill="' + GEO_INK + '" font-weight="900">' + vals.b + '</text>';
-      s += '<text x="' + ((Bx + Cx) / 2 + 22) + '" y="' + ((By + Cy) / 2) + '" font-size="13.5" text-anchor="middle" fill="' + GEO_INK + '" font-weight="900">' + vals.a + '</text>';
+      var A = { x: Ax, y: Ay }, B = { x: Bx, y: By }, C = { x: Cx, y: Cy };
+      var lc = perpLabel(A, B, C, 18), lb = perpLabel(A, C, B, 18), la = perpLabel(B, C, A, 18);
+      s += '<text x="' + lc.x.toFixed(1) + '" y="' + lc.y.toFixed(1) + '" font-size="13.5" text-anchor="middle" fill="' + GEO_INK + '" font-weight="900">' + vals.c + '</text>';
+      s += '<text x="' + lb.x.toFixed(1) + '" y="' + lb.y.toFixed(1) + '" font-size="13.5" text-anchor="middle" fill="' + GEO_INK + '" font-weight="900">' + vals.b + '</text>';
+      s += '<text x="' + la.x.toFixed(1) + '" y="' + la.y.toFixed(1) + '" font-size="13.5" text-anchor="middle" fill="' + GEO_INK + '" font-weight="900">' + vals.a + '</text>';
     } else {
       var fx = Cx;
       s += '<line x1="' + fx + '" y1="' + Cy + '" x2="' + fx + '" y2="' + Ay + '" stroke="' + GEO_MUTED + '" stroke-width="1.6" stroke-dasharray="4,3"></line>';
@@ -547,16 +574,20 @@
     var l1 = leg1 * sc, l2 = leg2 * sc;
     var Bx = Ax + l1, By = Ay;      // end of leg1 (horizontal)
     var Cx = Ax, Cy = Ay - l2;      // end of leg2 (vertical)
+    var A = { x: Ax, y: Ay }, B = { x: Bx, y: By }, C = { x: Cx, y: Cy };
     var s = '<svg class="svgWrap" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="right triangle diagram">';
     s += '<polygon points="' + Ax + ',' + Ay + ' ' + Bx + ',' + By + ' ' + Cx + ',' + Cy + '" fill="var(--accent)" fill-opacity="0.14" stroke="var(--accent)" stroke-width="2.2"></polygon>';
     s += '<rect x="' + Ax + '" y="' + (Ay - 12) + '" width="12" height="12" fill="none" stroke="' + GEO_INK + '" stroke-width="1.6"></rect>';
-    s += '<text x="' + ((Ax + Bx) / 2) + '" y="' + (Ay + 20) + '" font-size="13.5" text-anchor="middle" fill="' + GEO_INK + '" font-weight="900">' + (opts.leg1Label != null ? opts.leg1Label : leg1) + '</text>';
-    s += '<text x="' + (Ax - 14) + '" y="' + ((Ay + Cy) / 2) + '" font-size="13.5" text-anchor="end" fill="' + GEO_INK + '" font-weight="900">' + (opts.leg2Label != null ? opts.leg2Label : leg2) + '</text>';
-    s += '<text x="' + ((Bx + Cx) / 2 + 16) + '" y="' + ((By + Cy) / 2 - 4) + '" font-size="13.5" text-anchor="start" fill="var(--accent)" font-weight="900">' + (opts.hypLabel != null ? opts.hypLabel : hyp) + '</text>';
+    var leg1Pos = perpLabel(A, B, C, 18), leg2Pos = perpLabel(A, C, B, 18), hypPos = perpLabel(B, C, A, 16);
+    s += '<text x="' + leg1Pos.x.toFixed(1) + '" y="' + leg1Pos.y.toFixed(1) + '" font-size="13.5" text-anchor="middle" fill="' + GEO_INK + '" font-weight="900">' + (opts.leg1Label != null ? opts.leg1Label : leg1) + '</text>';
+    s += '<text x="' + leg2Pos.x.toFixed(1) + '" y="' + leg2Pos.y.toFixed(1) + '" font-size="13.5" text-anchor="middle" fill="' + GEO_INK + '" font-weight="900">' + (opts.leg2Label != null ? opts.leg2Label : leg2) + '</text>';
+    s += '<text x="' + hypPos.x.toFixed(1) + '" y="' + hypPos.y.toFixed(1) + '" font-size="13.5" text-anchor="middle" fill="var(--accent)" font-weight="900">' + (opts.hypLabel != null ? opts.hypLabel : hyp) + '</text>';
     if (opts.angleAt === 'leg1end') {
-      s += '<text x="' + (Bx - 30) + '" y="' + (By - 10) + '" font-size="15" text-anchor="middle" fill="' + GEO_MUTED + '" font-weight="900">' + opts.angleLabel + '</text>';
+      var angB = bisectorLabel(B, A, C, 24);
+      s += '<text x="' + angB.x.toFixed(1) + '" y="' + angB.y.toFixed(1) + '" font-size="15" text-anchor="middle" fill="' + GEO_MUTED + '" font-weight="900">' + opts.angleLabel + '</text>';
     } else if (opts.angleAt === 'leg2end') {
-      s += '<text x="' + (Cx + 22) + '" y="' + (Cy + 16) + '" font-size="15" text-anchor="middle" fill="' + GEO_MUTED + '" font-weight="900">' + opts.angleLabel + '</text>';
+      var angC = bisectorLabel(C, A, B, 24);
+      s += '<text x="' + angC.x.toFixed(1) + '" y="' + angC.y.toFixed(1) + '" font-size="15" text-anchor="middle" fill="' + GEO_MUTED + '" font-weight="900">' + opts.angleLabel + '</text>';
     }
     s += '</svg>';
     return s;
@@ -1028,11 +1059,13 @@
   }
 
   /* ---------------- composite area (a rectangle with a corner notch removed) ----------------
-     Ported from the CRC practice test's "area of a composite figure" item, but restated with
-     concrete numbers instead of an algebraic x + a / x + b expression \u2014 every other GSR.4 kind
-     asks for a plain numeric answer, so this one matches that convention rather than the CRC
-     test's multiple-choice algebra framing. */
-  function notchedRectSVG(outerW, outerH, notchW, notchH) {
+     Ported from the CRC practice test's "area of a composite figure" item. Two kinds share this
+     diagram: 'composite' restates it with concrete numbers (plain-number answer, matching every
+     other GSR.4 kind's convention), and 'compositeAlgebra' below keeps the CRC test's own
+     algebraic x+a / x+b sides with a multiple-choice polynomial answer \u2014 wLabel/hLabel let the
+     algebra kind reuse this exact diagram with expression labels instead of the plain numbers
+     used to scale it. */
+  function notchedRectSVG(outerW, outerH, notchW, notchH, wLabel, hLabel) {
     var W = 300, H = 220, pad = 50;
     var maxW = W - 2 * pad, maxH = H - 2 * pad - 20;
     var scale = Math.min(maxW / outerW, maxH / outerH);
@@ -1041,8 +1074,8 @@
     var pts = [[x0, y0 + nh], [x0, y0 + rh], [x0 + rw, y0 + rh], [x0 + rw, y0], [x0 + rw - nw, y0], [x0 + rw - nw, y0 + nh]];
     var s = '<svg class="svgWrap" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="composite figure diagram">';
     s += '<polygon points="' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" fill="var(--accent)" fill-opacity="0.14" stroke="var(--accent)" stroke-width="2.2"></polygon>';
-    s += '<text x="' + (x0 + rw / 2).toFixed(1) + '" y="' + (y0 + rh + 22).toFixed(1) + '" font-size="14" text-anchor="middle" fill="' + GEO_INK + '" font-weight="900">' + outerW + '</text>';
-    s += '<text x="' + (x0 - 14).toFixed(1) + '" y="' + (y0 + rh / 2).toFixed(1) + '" font-size="14" text-anchor="middle" fill="' + GEO_INK + '" font-weight="900" transform="rotate(-90 ' + (x0 - 14).toFixed(1) + ' ' + (y0 + rh / 2).toFixed(1) + ')">' + outerH + '</text>';
+    s += '<text x="' + (x0 + rw / 2).toFixed(1) + '" y="' + (y0 + rh + 22).toFixed(1) + '" font-size="14" text-anchor="middle" fill="' + GEO_INK + '" font-weight="900">' + (wLabel != null ? wLabel : outerW) + '</text>';
+    s += '<text x="' + (x0 - 14).toFixed(1) + '" y="' + (y0 + rh / 2).toFixed(1) + '" font-size="14" text-anchor="middle" fill="' + GEO_INK + '" font-weight="900" transform="rotate(-90 ' + (x0 - 14).toFixed(1) + ' ' + (y0 + rh / 2).toFixed(1) + ')">' + (hLabel != null ? hLabel : outerH) + '</text>';
     s += '<text x="' + (x0 + rw - nw / 2).toFixed(1) + '" y="' + (y0 - 8).toFixed(1) + '" font-size="12.5" text-anchor="middle" fill="' + GEO_INK + '" font-weight="900">' + notchW + '</text>';
     s += '<text x="' + (x0 + rw + 16).toFixed(1) + '" y="' + (y0 + nh / 2 + 4).toFixed(1) + '" font-size="12.5" text-anchor="middle" fill="' + GEO_INK + '" font-weight="900">' + notchH + '</text>';
     s += '</svg>';
@@ -1064,14 +1097,52 @@
       '<li>Shaded area: ' + whole + ' \u2212 ' + cut + ' = ' + p.answer.n + '</li></ol>';
   }
 
+  /* ---------------- composite area, polynomial sides (multiple choice) ----------------
+     The other half of the CRC port: same notch-removed-from-a-corner figure, but the outer
+     rectangle's sides are (x+a) and (x+b) and the answer is the resulting polynomial, picked
+     from four choices \u2014 matching how this item actually appears on the real exam, rather than
+     GSR4's usual free-number entry (there's no honest single number to type for a polynomial). */
+  function compositeAlgebraExpr(B, c) {
+    return 'x\u00b2 + ' + B + 'x ' + (c < 0 ? '\u2212 ' + Math.abs(c) : '+ ' + c);
+  }
+  function genGSR4_compositeAlgebra() {
+    var a = pick([3, 4, 5, 6]), b = pick([3, 4, 6, 7]), nw = pick([2, 3, 4]), nh = pick([2, 3, 4]);
+    var B = a + b, whole = a * b, notch = nw * nh, C = whole - notch;
+    var correct = compositeAlgebraExpr(B, C);
+    var distractors = [
+      compositeAlgebraExpr(B, whole),
+      compositeAlgebraExpr(B, whole + notch),
+      compositeAlgebraExpr(B, whole - nw),
+      compositeAlgebraExpr(B - 2, C)
+    ];
+    var seen = {}; seen[correct] = true;
+    var opts = [correct];
+    for (var i = 0; i < distractors.length && opts.length < 4; i++) {
+      if (!seen[distractors[i]]) { seen[distractors[i]] = true; opts.push(distractors[i]); }
+    }
+    opts = shuffle(opts);
+    return { kind: 'compositeAlgebra', a: a, b: b, nw: nw, nh: nh, B: B, whole: whole, notch: notch, C: C, opts: opts, answer: correct };
+  }
+  function GSR4_compositeAlgebraPrompt(p) {
+    return '<div class="qQuestion">A ' + p.nw + ' by ' + p.nh + ' rectangle has been removed from the corner of a larger rectangle, leaving the figure shown. Which expression represents the area of the shaded region?</div>' +
+      notchedRectSVG(p.a + 5, p.b + 5, p.nw, p.nh, 'x + ' + p.a, 'x + ' + p.b);
+  }
+  function GSR4_compositeAlgebraSteps(p) {
+    return '<ol class="stepList"><li>Whole rectangle: (x + ' + p.a + ')(x + ' + p.b + ') = x\u00b2 + ' + p.B + 'x + ' + p.whole + '</li>' +
+      '<li>Notch removed: ' + p.nw + ' \u00d7 ' + p.nh + ' = ' + p.notch + '</li>' +
+      '<li>What\u2019s left: x\u00b2 + ' + p.B + 'x + ' + p.whole + ' \u2212 ' + p.notch + ' = <b>' + p.answer + '</b></li>' +
+      '<li>Only the constant term changes \u2014 removing a fixed area never affects the x\u00b2 or x terms.</li></ol>';
+  }
+
   function genGSR4(mode) {
-    var kind = mode === 'mixed' ? pick(['perimeter', 'area', 'surfaceArea', 'volume', 'estimate', 'composite']) : mode;
+    var kind = mode === 'mixed' ? pick(['perimeter', 'area', 'surfaceArea', 'volume', 'estimate', 'composite', 'compositeAlgebra']) : mode;
     var p;
     if (kind === 'perimeter') p = genGSR4_perimeter();
     else if (kind === 'area') p = genGSR4_area();
     else if (kind === 'surfaceArea') p = genGSR4_surfaceArea();
     else if (kind === 'volume') p = genGSR4_volume();
     else if (kind === 'composite') p = genGSR4_composite();
+    else if (kind === 'compositeAlgebra') p = genGSR4_compositeAlgebra();
     else p = genGSR4_estimate();
     p.stdType = kind;
     return p;
@@ -1082,10 +1153,17 @@
     if (p.kind === 'surfaceArea') return GSR4_surfaceAreaPrompt(p);
     if (p.kind === 'volume') return GSR4_volumePrompt(p);
     if (p.kind === 'composite') return GSR4_compositePrompt(p);
+    if (p.kind === 'compositeAlgebra') return GSR4_compositeAlgebraPrompt(p);
     return GSR4_estimatePrompt(p);
   }
-  function GSR4AnswerHTML(p) { return '<span class="ansLabel">Answer =</span><input type="text" class="in" id="ans_x" inputmode="text" autocomplete="off" aria-label="answer">' + sharedKbdHTML(); }
-  function GSR4Check(p, ans) { if (!ans) return false; var r = parseRat(ans.x); if (!r) return false; return req(r, p.answer); }
+  function GSR4AnswerHTML(p) {
+    if (p.kind === 'compositeAlgebra') return choiceNHTML('gsr4Choice', p.opts.map(function (o) { return { v: o, label: o }; }));
+    return '<span class="ansLabel">Answer =</span><input type="text" class="in" id="ans_x" inputmode="text" autocomplete="off" aria-label="answer">' + sharedKbdHTML();
+  }
+  function GSR4Check(p, ans) {
+    if (p.kind === 'compositeAlgebra') return !!ans && ans.c === p.answer;
+    if (!ans) return false; var r = parseRat(ans.x); if (!r) return false; return req(r, p.answer);
+  }
   function GSR4Hints(p) {
     if (p.kind === 'perimeter') return '<p>Perimeter is the distance all the way around the outside \u2014 add up every side length.</p>';
     if (p.kind === 'area') {
@@ -1097,6 +1175,7 @@
     if (p.kind === 'surfaceArea') return '<p>Surface area is the total area of every outside face \u2014 add up all the faces (or use the shape\u2019s surface-area formula).</p>';
     if (p.kind === 'volume') return '<p>Volume measures how much space fills the solid \u2014 for a prism, (area of the base) \u00d7 height.</p>';
     if (p.kind === 'composite') return '<p>Find the area of the whole outer rectangle, then subtract the notch that\u2019s missing.</p>';
+    if (p.kind === 'compositeAlgebra') return '<p>Multiply the two binomial side lengths to get the whole rectangle\u2019s area, then subtract the numeric notch \u2014 only the constant term changes.</p>';
     return '<p>Count every fully-shaded unit square in the grid.</p>';
   }
   function GSR4Steps(p) {
@@ -1105,6 +1184,7 @@
     if (p.kind === 'surfaceArea') return GSR4_surfaceAreaSteps(p);
     if (p.kind === 'volume') return GSR4_volumeSteps(p);
     if (p.kind === 'composite') return GSR4_compositeSteps(p);
+    if (p.kind === 'compositeAlgebra') return GSR4_compositeAlgebraSteps(p);
     return GSR4_estimateSteps(p);
   }
 
@@ -1652,7 +1732,7 @@
      ===================================================================== */
   var GSR1_curType = 'mixed', GSR2_curType = 'mixed', GSR3_curType = 'mixed',
       GSR4_curType = 'mixed', GSR5_curType = 'mixed', GSR6_curType = 'mixed', GSR7_curType = 'mixed';
-  var GSR1_selChoice = null, GSR2_selChoice = null, GSR5_selChoice = null, GSR7_selChoice = null;
+  var GSR1_selChoice = null, GSR2_selChoice = null, GSR4_selChoice = null, GSR5_selChoice = null, GSR7_selChoice = null;
 
   function readPlainInput() {
     var el = document.getElementById('ans_x');
@@ -1672,7 +1752,10 @@
     return readPlainInput();
   }
   function GSR3Read(p) { return readPlainInput(); }
-  function GSR4Read(p) { return readPlainInput(); }
+  function GSR4Read(p) {
+    if (p.kind === 'compositeAlgebra') return GSR4_selChoice ? { c: GSR4_selChoice } : null;
+    return readPlainInput();
+  }
   function GSR5Read(p) {
     if (p.kind === 'identify' || p.kind === 'congruentSimilar') return GSR5_selChoice ? { c: GSR5_selChoice } : null;
     if (p.kind === 'apply') return readTwoInputs();
@@ -1744,18 +1827,25 @@
       emptyMsg: 'Enter your answer before checking.'
     },
     'GSR.4': {
-      gen: function () { return genGSR4(GSR4_curType); },
-      variantOptions: ['perimeter', 'area', 'surfaceArea', 'volume', 'estimate', 'composite'],
-      controlsHTML: function () { return stdTypeSelHTML('gsr4TypeSel', GSR4_curType, [['mixed', 'Mixed'], ['perimeter', 'Perimeter'], ['area', 'Area'], ['surfaceArea', 'Surface Area'], ['volume', 'Volume'], ['estimate', 'Estimate'], ['composite', 'Composite Area']]); },
+      gen: function () { GSR4_selChoice = null; return genGSR4(GSR4_curType); },
+      variantOptions: ['perimeter', 'area', 'surfaceArea', 'volume', 'estimate', 'composite', 'compositeAlgebra'],
+      controlsHTML: function () { return stdTypeSelHTML('gsr4TypeSel', GSR4_curType, [['mixed', 'Mixed'], ['perimeter', 'Perimeter'], ['area', 'Area'], ['surfaceArea', 'Surface Area'], ['volume', 'Volume'], ['estimate', 'Estimate'], ['composite', 'Composite Area'], ['compositeAlgebra', 'Composite Area (Polynomial)']]); },
       prompt: function (p) { return GSR4Prompt(p); },
       answerHTML: function (p) { return GSR4AnswerHTML(p); },
       read: function (p) { return GSR4Read(p); },
       check: function (p, ans) { return GSR4Check(p, ans); },
       hints: function (p) { return GSR4Hints(p); },
       steps: function (p) { return GSR4Steps(p); },
-      init: function () { wireSeg('gsr4TypeSel', GSR4_curType, function (v) { GSR4_curType = v; renderCard(); }); wireSharedKbd(document.getElementById('answerArea'), 'sharedKbdBtn', 'sharedKbdPop'); },
-      reveal: function (p, correct) { genericReveal(correct); },
-      emptyMsg: 'Enter your answer before checking.'
+      init: function (p) {
+        wireSeg('gsr4TypeSel', GSR4_curType, function (v) { GSR4_curType = v; renderCard(); });
+        if (p.kind === 'compositeAlgebra') wireChoiceN('gsr4Choice', function (c) { GSR4_selChoice = c; });
+        else wireSharedKbd(document.getElementById('answerArea'), 'sharedKbdBtn', 'sharedKbdPop');
+      },
+      reveal: function (p, correct) {
+        if (p.kind === 'compositeAlgebra') revealChoiceN('gsr4Choice', p.answer);
+        else genericReveal(correct);
+      },
+      emptyMsg: 'Choose or enter an answer before checking.'
     },
     'GSR.5': {
       gen: function () { GSR5_selChoice = null; return genGSR5(GSR5_curType); },
