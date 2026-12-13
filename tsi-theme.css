@@ -42,9 +42,23 @@ body{
 .hdr .toprow{display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap}
 .hdr h1{margin:0; font-family:var(--font-display); font-size:clamp(22px,3.4vw,30px); font-weight:600; letter-spacing:.2px}
 .hdr .sub{color:var(--muted); font-weight:700; font-size:14px; margin-top:4px}
-.switchNav{font-size:12.5px; font-weight:800; color:var(--muted); margin-top:8px}
-.switchNav a{color:var(--rust); text-decoration:none; font-weight:900}
-.switchNav a:hover{text-decoration:underline}
+/* Portal switcher: each portal keeps its own color (TSI amber, Algebra 1
+   green, ACT/SAT purple); the one you are on is filled in, the others fill
+   with their color on hover or keyboard focus. Same look on all three portals. */
+.switchNav{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; font-size:13px; font-weight:700; color:#5b6b78}
+.switchNav .lbl{margin-right:2px}
+.portalLink{--pc:#94a3b8; display:inline-flex; align-items:center; gap:7px; min-height:34px; padding:0 14px 0 10px;
+  border-radius:999px; border:2px solid var(--pc); background:#fff; color:#14232e; font-size:14px; font-weight:800;
+  text-decoration:none; transition:background .15s, transform .15s, box-shadow .15s}
+.portalLink::before{content:""; width:10px; height:10px; border-radius:50%; background:var(--pc); flex:none}
+a.portalLink:hover, a.portalLink:focus-visible{background:var(--pc); color:#10222c; transform:translateY(-1px);
+  box-shadow:0 4px 12px -4px rgba(20,35,46,.45); outline:none; text-decoration:none}
+a.portalLink:hover::before, a.portalLink:focus-visible::before{background:#10222c}
+.portalLink.here{background:var(--pc); color:#10222c; cursor:default; box-shadow:0 0 0 3px rgba(20,35,46,.18)}
+.portalLink.here::before{background:#10222c}
+.portalLink.tsi{--pc:#f2a028}
+.portalLink.alg1{--pc:#2fcaa8}
+.portalLink.actsat{--pc:#ad85f5}
 
 /* ---------- identity display ---------- */
 .idBox{display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end}
