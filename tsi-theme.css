@@ -560,3 +560,171 @@ table.ttab.sm{font-size:12.5px; margin-top:0}
   .calcPanel{right:10px; bottom:78px; width:224px}
   .calcToggle{right:12px; bottom:12px; width:50px; height:50px}
 }
+
+/* =====================================================================
+   COLLEGE-PREP CLEAN (Dec 2026)
+   ---------------------------------------------------------------------
+   A calm, test-center look that sets the TSI/college-readiness side apart
+   from the Algebra 1 portal: a navy header band, a white flat page, a
+   serif for titles, one action color (navy), and each section's color
+   kept only as a thin accent line. Everything above still defines the
+   pieces; this block only restyles them. Chromebook-first: nothing here
+   adds height to the header or the practice screen.
+   ===================================================================== */
+:root{
+  --navy:#16325c; --navy-2:#1f4377; --navy-ink:#0e2240;
+  --bg:#f5f7fa; --ui:#d9dfe7; --ink:#18212d; --muted:#5d6b7c;
+  --track:#e4e8ee; --hover:#eef2f7;
+  --shadow:none;
+  --font-serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+  --font-display:var(--font-serif);
+}
+body{background:var(--bg)}
+.btn:focus-visible, input:focus-visible, .searchInput:focus-visible{outline:3px solid #7aa7e8; outline-offset:2px}
+
+/* ---- hub header: navy band on top of a white card ---- */
+.hdr{border-radius:10px; padding:0; overflow:hidden; border:1px solid var(--ui)}
+.hdr .toprow{background:var(--navy); color:#fff; padding:12px 22px 10px; align-items:center}
+.hdr h1{font-family:var(--font-serif); font-weight:600; font-size:clamp(22px,3vw,30px); letter-spacing:.1px; color:#fff}
+.hdr .sub{color:#c6d3e6; font-weight:600}
+.hdr .switchNav{color:#c6d3e6}
+.hdr .idPill{background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.35); color:#fff}
+.hdr .idPill.guest{background:#fff6dc; border-color:#f4d27a; color:#6b4f00}
+.hdr .switchLink{background:transparent; color:#fff; border-color:rgba(255,255,255,.5)}
+.hdr .switchLink:hover{background:#fff; color:var(--navy)}
+.hdr .searchRow{margin:12px 22px 0}
+.hdr .pills{margin:10px 22px 12px}
+.searchInput{border:1px solid #b9c3d0; border-radius:8px; font-weight:600}
+.searchInput::placeholder{font-weight:500}
+
+/* stats read like a score report line, not chips */
+.pill{border-radius:6px; background:var(--bg); border-color:var(--ui); font-weight:700; color:var(--muted)}
+.pill b{color:var(--navy); font-weight:900}
+
+/* ---- buttons: navy primary, navy-outline secondary ---- */
+.btn{border-radius:8px; border:1px solid #b9c3d0; font-weight:800; color:var(--navy)}
+.btn:hover{background:var(--hover)}
+.btn.primary, .btn.slate{background:var(--navy); border:1px solid var(--navy); color:#fff}
+.btn.primary:hover, .btn.slate:hover{background:var(--navy-2)}
+.btn.info, .btn.gold{background:#fff; border:1px solid var(--navy); color:var(--navy)}
+.btn.info:hover, .btn.gold:hover{background:var(--hover)}
+
+/* ---- section cards: flat, thin color rule on the left ---- */
+.sec{border-radius:10px; border:1px solid var(--ui); border-top:1px solid var(--ui); border-left:4px solid var(--accent); box-shadow:none}
+.sec .head{border-radius:8px}
+.sec .eyebrow{font-family:inherit; font-weight:800; letter-spacing:1px; font-size:11px}
+.sec h2{font-family:var(--font-serif); font-weight:600; font-size:21px; color:var(--navy-ink)}
+.expandHint{background:#fff; color:var(--navy); border-color:#b9c3d0; border-radius:6px}
+.node.notstarted, .node.started{border-width:3px}
+.node.notstarted{color:var(--navy)}
+.legend, .stateLegend{box-shadow:none}
+.searchResultsWrap{border-radius:10px; box-shadow:none}
+
+/* ---- practice pages: same navy band, quiet tabs, white problem area ---- */
+.modHdr{background:var(--navy); border:0; border-radius:10px; border-left:6px solid var(--accent); box-shadow:none; padding:12px 20px}
+.modHdr .back{color:#c6d3e6}
+.modHdr .back:hover{color:#fff}
+.modHdr h1{font-family:var(--font-serif); font-weight:600; color:#fff; letter-spacing:.1px}
+.modHdr .pill{background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.35); color:#c6d3e6}
+.modHdr .pill b{color:#fff}
+.modTabs{gap:0; border-bottom:1px solid var(--ui); margin-bottom:14px}
+.modTab{border:0; border-bottom:3px solid transparent; border-radius:0; background:transparent; padding:9px 16px; color:var(--muted); margin-bottom:-1px}
+.modTab:hover{color:var(--ink); background:var(--hover)}
+.modTab.active{background:transparent; color:var(--navy-ink); border-bottom-color:var(--accent)}
+.modCard{border-radius:10px; box-shadow:none}
+.modCard .seCode{background:#fff; border-color:var(--accent); border-radius:4px}
+.modCard .seName{font-weight:700; color:var(--muted)}
+.promptArea{background:#fff; border:1px solid var(--ui); border-left:3px solid var(--accent); border-radius:6px}
+.answerArea input{border:1px solid #b9c3d0; border-radius:8px}
+.drSeg{background:var(--bg); border-radius:8px}
+.drSeg button{border-radius:6px}
+.hintPanel{background:#f3f6fa; border:1px solid var(--ui); border-left:3px solid var(--navy-2); border-radius:6px; color:var(--ink)}
+.calcToggle{background:var(--navy); box-shadow:0 8px 20px rgba(14,34,64,.3)}
+.calcToggle:hover{background:var(--navy-2)}
+
+/* the "Check" button on practice pages is .btn.primary — keep it the one solid button */
+.actionRow .btn.primary{min-width:110px}
+
+/* college-prep clean: the remaining warm surfaces → cool neutrals */
+.stateLegend i.started{border-color:var(--navy-2)}
+.stateLegend i.mastered{background:var(--navy-2)}
+.viewSwitch{background:var(--bg); border-radius:8px}
+.moreItem{background:#fff; border-radius:8px}
+.moreItem .glyph{background:var(--hover); border-radius:8px}
+.modeBlock{background:#fff; border-width:1px; border-radius:10px}
+.modalCard{border-radius:10px}
+.ttab th{background:#eef2f7 !important; color:var(--navy-ink)}
+
+/* ---- hub: standard tiles (replace the numbered circles) ---- */
+.stateLegend{display:none !important}            /* tiles label their own state */
+.stdTiles{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; margin-top:12px}
+.stdTiles[hidden]{display:none}
+.stdTile{position:relative; display:flex; flex-direction:column; gap:3px; min-height:64px; padding:8px 10px 10px;
+  border:1px solid var(--ui); border-radius:8px; background:#fff; color:var(--ink); text-decoration:none; overflow:hidden;
+  transition:border-color .15s, background .15s, box-shadow .15s}
+.stdTile:hover, .stdTile:focus-visible{border-color:var(--accent); background:var(--hover); box-shadow:0 2px 8px -4px rgba(14,34,64,.35); outline:none}
+.stdTile .tCode{display:flex; justify-content:space-between; align-items:baseline; gap:6px; font-size:12px; font-weight:900; color:var(--accent); letter-spacing:.3px}
+.stdTile .tState{font-size:11px; font-weight:700; color:var(--muted); letter-spacing:0; white-space:nowrap}
+.stdTile .tName{font-size:13px; font-weight:700; line-height:1.3; color:var(--navy-ink);
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.stdTile .tBar{position:absolute; left:0; right:0; bottom:0; height:4px; background:var(--track)}
+.stdTile .tBar i{display:block; height:100%; background:var(--accent)}
+.stdTile.started .tState{color:var(--accent)}
+.stdTile.mastered{background:var(--accent); border-color:var(--accent)}
+.stdTile.mastered .tCode, .stdTile.mastered .tState, .stdTile.mastered .tName{color:#fff}
+.stdTile.mastered .tBar{background:rgba(255,255,255,.35)}
+.stdTile.mastered .tBar i{background:#fff}
+.stdTile.mastered:hover{filter:brightness(1.08)}
+
+/* expanded list: a code badge instead of a circle */
+.rowCode{flex:none; min-width:54px; height:30px; padding:0 8px; display:inline-grid; place-items:center; border-radius:6px;
+  border:1px solid var(--ui); background:#fff; color:var(--accent); font-weight:900; font-size:12.5px}
+.rowCode.started{border-color:var(--accent)}
+.rowCode.mastered{background:var(--accent); border-color:var(--accent); color:#fff; font-size:15px}
+
+/* ---- practice pages: focus layout (like the Algebra 1 practice apps) ----
+   Title + question-type toggles share one row (toggles upper right); the
+   problem gets the space; one action bar sits at the bottom of the card
+   with Check as the one big button on the right. */
+.modCard{display:flex; flex-direction:column; min-height:calc(100dvh - 176px); padding:14px 22px 0}
+.modCard > *{order:0}
+.cardHead{display:flex; justify-content:space-between; align-items:center; gap:8px 16px; flex-wrap:wrap;
+  padding-bottom:10px; margin-bottom:6px; border-bottom:1px solid var(--ui)}
+.cardTitle{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; min-width:0; flex:1 1 320px}
+.cardTitle .seCode{margin:0}
+.cardTitle .seName{margin:0; font-size:14px; line-height:1.35}
+.cardCtl{display:flex; flex-direction:column; align-items:flex-end; gap:6px}
+.cardCtl:empty{display:none}
+.cardCtl > div{margin:0 !important; justify-content:flex-end}
+
+/* the problem itself: no tinted box, bigger type */
+.promptArea{background:transparent; border:0; border-left:3px solid var(--accent); border-radius:0;
+  padding:4px 0 4px 18px; margin:16px 0 14px; font-size:clamp(17px,1.5vw,21px)}
+.promptArea .qQuestion{font-size:1em; line-height:1.4}
+.promptArea .eqLine{font-size:clamp(26px,2.7vw,40px); line-height:1.3; margin-top:6px}
+.answerArea{margin:6px 0 10px; font-size:18px}
+.answerArea input{height:50px; font-size:20px; border-radius:8px}
+.fbMsg{font-size:17px}
+
+/* help opens above the action bar */
+.hintPanel{order:1; margin:10px 0 12px}
+.actionRow{order:2; margin-top:auto; position:sticky; bottom:0; z-index:5; background:#fff;
+  align-items:center; padding:10px 0; border-top:1px solid var(--ui)}
+.actionRow .btn{height:38px; font-size:14px; padding:0 14px}
+.actionRow #checkBtn{order:9; margin-left:auto; height:50px; min-width:160px; font-size:18px}
+.stepsNote{order:3; font-size:11.5px; color:var(--muted); margin:0 0 10px; line-height:1.35}
+
+/* the calculator button floats just above the action bar, never over Check */
+.calcToggle{bottom:92px; width:50px; height:50px}
+
+/* short screens (Chromebooks with the browser bars): trim the fixed parts */
+@media (max-height:780px){
+  .wrap{margin-top:10px}
+  .modHdr{padding:8px 18px; margin-bottom:8px}
+  .modHdr h1{font-size:21px}
+  .modTabs{margin-bottom:8px}
+  .modTab{padding:7px 14px}
+  .modCard{min-height:calc(100dvh - 140px)}
+  .promptArea{margin:12px 0 10px}
+  .stepsNote{display:none}
+}

@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>TSI 2.0 Math Practice Portal — EEHS Math</title>
-<link rel="stylesheet" href="tsi-theme.css?v=20261213d">
+<link rel="stylesheet" href="tsi-theme.css?v=20261213h">
 </head>
 <body>
 <div class="wrap">
@@ -228,14 +228,18 @@
           '<span class="expandHint">'+(open?'Hide modules':'See modules')+'</span>' +
           '<span class="chev" aria-hidden="true">&#9662;</span></div></div>';
 
-      // Collapsed: every node in one horizontal row — state visible at a glance.
-      html += '<div class="stripRow"'+(open?' hidden':'')+'>';
+      // Collapsed: one tile per standard — code, short name, and a thin
+      // progress bar; a polished standard is filled in. Names are readable
+      // without hovering, and the tiles wrap to fit any width.
+      html += '<div class="stdTiles"'+(open?' hidden':'')+'>';
       skills.forEach(function(r, i){
-        var st = TSIPortal.skill(r.id);
-        html += '<a class="stripItem" href="'+r.file+'?std='+r.id+'">' +
-          '<div class="node '+nodeState(st)+'">'+nodeInnerHTML(st, i)+'</div>' +
-          '<span class="code">'+(r.code||r.id)+'</span>' +
-          '<div class="bubble">'+r.name+'</div>' +
+        var st = TSIPortal.skill(r.id), state = nodeState(st);
+        var pct = state === 'mastered' ? 100 : Math.round((st.progress || 0) * 100);
+        var label = state === 'mastered' ? 'Polished' : state === 'started' ? pct + '%' : 'Not started';
+        html += '<a class="stdTile '+state+'" href="'+r.file+'?std='+r.id+'" title="'+String(r.name).replace(/"/g,'&quot;')+'">' +
+          '<span class="tCode">'+(r.code||r.id)+'<span class="tState">'+(state === 'mastered' ? '&#10003; ' : '')+label+'</span></span>' +
+          '<span class="tName">'+(r.short||r.name)+'</span>' +
+          '<span class="tBar"><i style="width:'+pct+'%"></i></span>' +
         '</a>';
       });
       html += '</div>';
@@ -248,7 +252,7 @@
                         : st.attempts ? '<span class="state">'+st.attempts+' answered &middot; '+Math.round(st.recentAcc*100)+'% recent</span>'
                         : '<span class="state">Not started</span>';
         html += '<li><a class="rowBig" href="'+r.file+'?std='+r.id+'">' +
-          '<div class="node '+nodeState(st)+'">'+nodeInnerHTML(st, i)+'</div>' +
+          '<span class="rowCode '+nodeState(st)+'">'+(st.mastered ? '&#10003;' : (r.code||r.id))+'</span>' +
           '<div class="info"><div class="nm">'+(r.code||r.id)+' &middot; '+(r.short||r.name)+'</div>'+stateLabel+'</div>' +
           '<span class="go">Practice</span>' +
           '<div class="bubble">'+r.name+'</div>' +
