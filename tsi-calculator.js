@@ -303,8 +303,24 @@
       if (panel.classList.contains('show')) placePanel();
     }
     /* open the keypad right above the button that opened it */
+    /* Students can drag the keypad anywhere by its title bar; it then reopens
+       where they left it (this visit and the next, on this device). Until it
+       has been moved, it opens on its own beside the card. */
+    var POS_KEY = 'tsiCalcPos', userPos = null;
+    try { userPos = JSON.parse(localStorage.getItem(POS_KEY)); } catch (e) { userPos = null; }
+    function clampTo(x, y) {
+      var w = panel.offsetWidth || 250, h = panel.offsetHeight || 320;
+      return { x: Math.max(4, Math.min(window.innerWidth - w - 4, x)),
+               y: Math.max(4, Math.min(window.innerHeight - Math.min(h, 48) - 4, y)) };
+    }
+    function putAt(x, y) {
+      var c = clampTo(x, y);
+      panel.style.right = 'auto'; panel.style.bottom = 'auto';
+      panel.style.left = c.x + 'px'; panel.style.top = c.y + 'px';
+    }
     function placePanel() {
-      if (!toggle.classList.contains('inBar')) { panel.style.left = panel.style.top = ''; return; }
+      if (userPos) { putAt(userPos.x, userPos.y); return; }
+      if (!toggle.classList.contains('inBar')) { panel.style.left = panel.style.top = panel.style.right = panel.style.bottom = ''; return; }
       /* right side of the card, just above the action bar: the problem sits on
          the left, so this is the space it is least likely to cover */
       var r = toggle.getBoundingClientRect(), w = panel.offsetWidth, h = panel.offsetHeight;
@@ -314,11 +330,37 @@
       if (top < 8) top = Math.min(window.innerHeight - h - 8, r.bottom + 8);
       panel.style.left = left + 'px'; panel.style.top = Math.max(8, top) + 'px';
     }
+    var head = panel.querySelector('.calcHead'), drag = null;
+    head.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('button')) return;
+      var r = panel.getBoundingClientRect();
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+      panel.classList.add('dragging');
+      head.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    head.addEventListener('pointermove', function (e) {
+      if (drag) putAt(e.clientX - drag.dx, e.clientY - drag.dy);
+    });
+    function endDrag() {
+      if (!drag) return;
+      drag = null; panel.classList.remove('dragging');
+      userPos = { x: panel.offsetLeft, y: panel.offsetTop };
+      try { localStorage.setItem(POS_KEY, JSON.stringify(userPos)); } catch (e) {}
+    }
+    head.addEventListener('pointerup', endDrag);
+    head.addEventListener('pointercancel', endDrag);
+    /* double-click the title bar to send it back to its usual spot */
+    head.addEventListener('dblclick', function (e) {
+      if (e.target.closest('button')) return;
+      userPos = null; try { localStorage.removeItem(POS_KEY); } catch (er) {}
+      placePanel();
+    });
+
     dock();
     var card = document.getElementById('card');
     if (card && window.MutationObserver) new MutationObserver(dock).observe(card, { childList: true });
     window.addEventListener('resize', function () { if (panel.classList.contains('show')) placePanel(); });
-    window.addEventListener('scroll', function () { if (panel.classList.contains('show')) placePanel(); }, { passive: true });
+    window.addEventListener('scroll', function () { if (panel.classList.contains('show') && !userPos) placePanel(); }, { passive: true });
 
     toggle.addEventListener('click', function (e) {
       e.stopPropagation();

@@ -748,3 +748,10 @@ body{background:var(--bg)}
 .calcBtn.op{background:#e9eef5; color:var(--navy); border-color:#cfd8e3}
 .calcBtn.ctrl{background:#fff; color:var(--navy); border-color:#cfd8e3}
 .calcBtn.eq, .calcBtn[data-action="eq"]{background:var(--navy); border-color:var(--navy); color:#fff}
+/* the keypad drags by its title bar */
+.calcHead{cursor:move; touch-action:none; user-select:none}
+.calcHead::after{content:"drag to move"; margin-left:auto; margin-right:10px; font-size:10.5px; font-weight:700; color:#9fb3cf; letter-spacing:.2px}
+.calcPanel.dragging{box-shadow:0 22px 50px -10px rgba(14,34,64,.55); opacity:.97}
+.calcPanel.dragging .calcCloseBtn{pointer-events:none}
+.calcHead::after{order:1}
+.calcHead .calcCloseBtn{order:2}
