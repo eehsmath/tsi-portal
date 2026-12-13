@@ -366,6 +366,7 @@ a.portalLink:hover::before, a.portalLink:focus-visible::before{background:#10222
 
 <!-- ==================== MODULE BREAK (SAT only) ==================== -->
 <section id="modBreak" class="hidden">
+  <a class="back" href="#" id="modBreakExit">&larr; Back</a>
   <p class="eyebrow">Module 1 complete</p>
   <h1 style="margin-top:6px">On to Module 2</h1>
   <div class="card" style="margin-top:18px">
@@ -394,6 +395,7 @@ a.portalLink:hover::before, a.portalLink:focus-visible::before{background:#10222
 
 <!-- ==================== RESULTS ==================== -->
 <section id="results" class="hidden">
+  <a class="back" href="#" id="resultsHomeLink">&larr; Back to ACT/SAT home</a>
   <p class="eyebrow">Your practice result</p>
   <h1 style="margin-top:6px" id="resultsTitle">Estimated score</h1>
 
@@ -422,6 +424,7 @@ a.portalLink:hover::before, a.portalLink:focus-visible::before{background:#10222
     <div class="actions" style="justify-content:flex-start;margin-top:14px">
       <button class="btn btn-ghost btn-sm" id="copyBtn">Copy result code</button>
       <button class="btn btn-ghost btn-sm" id="printBtn">Print / save PDF</button>
+      <button class="btn btn-ghost btn-sm" id="resultsHomeBtn">Back to ACT/SAT home</button>
       <button class="btn btn-sm" id="againBtn">Take a new test</button>
     </div>
   </div>
@@ -1424,11 +1427,16 @@ function showPicker(){
   calcToggle.classList.remove('active');
   checkResume();
 }
-$('#testExitLink').addEventListener('click', (e) => {
+function leaveTest(e){
   e.preventDefault();
   if(PortalLink && PortalLink.canResume) pauseNow();
   else showPicker();
-});
+}
+$('#testExitLink').addEventListener('click', leaveTest);
+$('#modBreakExit').addEventListener('click', leaveTest);   /* between SAT modules: same as leaving mid-test */
+function resultsHome(e){ if(e) e.preventDefault(); $('#seedIn').value = ''; showPicker(); window.scrollTo(0,0); }
+$('#resultsHomeLink').addEventListener('click', resultsHome);
+$('#resultsHomeBtn').addEventListener('click', resultsHome);
 $('#pausedHomeBtn').addEventListener('click', showPicker);
 
 /* ---------- results ---------- */
