@@ -261,7 +261,7 @@
   function buildUI() {
     var toggle = document.createElement('button');
     toggle.type = 'button'; toggle.className = 'calcToggle'; toggle.id = 'calcToggleBtn';
-    toggle.setAttribute('aria-label', 'Open calculator');
+    toggle.setAttribute('aria-label', 'Calculator'); toggle.setAttribute('aria-pressed', 'false');
     toggle.innerHTML = calcIconSVG();
     document.body.appendChild(toggle);
 
@@ -273,7 +273,52 @@
     function setOpen(open) {
       panel.classList.toggle('show', open);
       toggle.classList.toggle('active', open);
+      toggle.setAttribute('aria-pressed', open ? 'true' : 'false');
+      if (open) placePanel();
     }
+
+    /* On the practice pages the calculator lives in the question's action bar
+       (next to Hint / Show steps), not as a floating circle in the corner, so
+       it reads as one of the question's tools. The page rebuilds the bar for
+       every new problem, so we put the same button back each time; its click
+       handler stays with it. Pages without that bar (the practice test) keep
+       the floating button. */
+    function dock() {
+      var row = document.querySelector('.modCard .actionRow');
+      if (!row) {
+        if (toggle.classList.contains('inBar')) {
+          toggle.classList.remove('inBar'); toggle.innerHTML = calcIconSVG();
+          document.body.appendChild(toggle); panel.classList.remove('docked');
+        }
+        return;
+      }
+      if (toggle.parentNode === row) return;
+      if (!toggle.classList.contains('inBar')) {
+        toggle.classList.add('inBar');
+        toggle.innerHTML = calcIconSVG() + '<span>Calculator</span>';
+        panel.classList.add('docked');
+      }
+      var next = row.querySelector('#nextBtn');
+      row.insertBefore(toggle, next || null);
+      if (panel.classList.contains('show')) placePanel();
+    }
+    /* open the keypad right above the button that opened it */
+    function placePanel() {
+      if (!toggle.classList.contains('inBar')) { panel.style.left = panel.style.top = ''; return; }
+      /* right side of the card, just above the action bar: the problem sits on
+         the left, so this is the space it is least likely to cover */
+      var r = toggle.getBoundingClientRect(), w = panel.offsetWidth, h = panel.offsetHeight;
+      var card = document.querySelector('.modCard'), cr = card ? card.getBoundingClientRect() : r;
+      var left = Math.max(8, Math.min(window.innerWidth - w - 8, cr.right - w - 16));
+      var top = r.top - h - 8;
+      if (top < 8) top = Math.min(window.innerHeight - h - 8, r.bottom + 8);
+      panel.style.left = left + 'px'; panel.style.top = Math.max(8, top) + 'px';
+    }
+    dock();
+    var card = document.getElementById('card');
+    if (card && window.MutationObserver) new MutationObserver(dock).observe(card, { childList: true });
+    window.addEventListener('resize', function () { if (panel.classList.contains('show')) placePanel(); });
+    window.addEventListener('scroll', function () { if (panel.classList.contains('show')) placePanel(); }, { passive: true });
 
     toggle.addEventListener('click', function (e) {
       e.stopPropagation();

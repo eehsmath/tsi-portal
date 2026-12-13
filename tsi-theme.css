@@ -728,3 +728,23 @@ body{background:var(--bg)}
   .promptArea{margin:12px 0 10px}
   .stepsNote{display:none}
 }
+
+/* ---- calculator: a tool in the question's action bar (practice pages) ---- */
+.calcToggle.inBar{position:static; width:auto; height:38px; padding:0 14px; gap:7px; border-radius:8px;
+  background:#fff; color:var(--navy); border:1px solid var(--navy); box-shadow:none;
+  font-family:inherit; font-weight:800; font-size:14px}
+.calcToggle.inBar svg{width:18px; height:18px}
+.calcToggle.inBar:hover{background:var(--hover)}
+.calcToggle.inBar.active{background:var(--navy); color:#fff}
+.calcPanel.docked{right:auto; bottom:auto; border-radius:10px; box-shadow:0 16px 40px -10px rgba(14,34,64,.4)}
+/* calculator keypad in the navy/gray palette */
+.calcHead{background:var(--navy) !important; border-bottom:0}
+.calcHead b{color:#fff}
+.calcCloseBtn{color:#c6d3e6}
+.calcCloseBtn:hover{color:#fff}
+.calcDisplayWrap{background:#1b2533}
+.calcBtn{background:#fff; border:1px solid var(--ui); color:var(--navy-ink); border-radius:8px}
+.calcBtn:hover{background:var(--hover)}
+.calcBtn.op{background:#e9eef5; color:var(--navy); border-color:#cfd8e3}
+.calcBtn.ctrl{background:#fff; color:var(--navy); border-color:#cfd8e3}
+.calcBtn.eq, .calcBtn[data-action="eq"]{background:var(--navy); border-color:var(--navy); color:#fff}
