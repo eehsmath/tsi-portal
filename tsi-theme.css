@@ -188,6 +188,12 @@ a.portalLink:hover::before, a.portalLink:focus-visible::before{background:#10222
 }
 .stripItem .bubble{left:50%; bottom:calc(100% + 10px); transform:translateX(-50%) translateY(4px)}
 .stripItem:hover .bubble, .stripItem:focus-visible .bubble{opacity:1; transform:translateX(-50%) translateY(0)}
+/* keep the edge tooltips on screen (a centered 240px bubble over the last
+   item stuck out past the right edge and made the page scroll sideways) */
+.stripItem:nth-child(-n+2) .bubble{left:0; transform:translateY(4px)}
+.stripItem:nth-child(-n+2):hover .bubble, .stripItem:nth-child(-n+2):focus-visible .bubble{transform:translateY(0)}
+.stripItem:nth-last-child(-n+2) .bubble{left:auto; right:0; transform:translateY(4px)}
+.stripItem:nth-last-child(-n+2):hover .bubble, .stripItem:nth-last-child(-n+2):focus-visible .bubble{transform:translateY(0)}
 .rowBig .bubble{left:0; bottom:calc(100% + 8px); transform:translateY(4px)}
 .rowBig:hover .bubble, .rowBig:focus-visible .bubble{opacity:1; transform:translateY(0)}
 
